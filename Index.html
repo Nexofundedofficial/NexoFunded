@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexo Funded — Evaluación de Capital MT5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050608;
+      --panel: #0c0e14;
+      --panel-2: #131620;
+      --line: #1c2132;
+      --line-hi: #2d354e;
+      --text: #f3f5fa;
+      --sub: #98a1b5;
+      --dim: #5e677d;
+      --blue: #38bdf8;
+      --indigo: #6366f1;
+      --pink: #ec4899;
+      --pink-hi: #f472b6;
+      --brand-grad: linear-gradient(135deg, #38bdf8 0%, #6366f1 52%, #ec4899 100%);
+      --brand-grad-hi: linear-gradient(135deg, #5ccbf9 0%, #7b7df8 52%, #f472b6 100%);
+      --brand-glow: rgba(99, 102, 241, 0.24);
+      --brand-soft: rgba(236, 72, 153, 0.14);
+      --ok: #2ec27e;
+      --warn: #eab308;
+      --err: #f04438;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    html, body { max-width: 100%; overflow-x: clip; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #publicApp, #adminSection, header, main, section, .container { max-width: 100%; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem; }
+
+    .top-announcement {
+      background: linear-gradient(90deg, #0ea5e9 0%, #6366f1 52%, #db2777 100%);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 500;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+    }
+    .top-announcement-inner {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .top-pill {
+      background: rgba(5, 6, 8, 0.28);
+      padding: 0.16rem 0.55rem;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .ref-bar {
+      border-bottom: 1px solid var(--line);
+      background: #07080c;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--sub);
+    }
+    .ref-bar-inner {
+      display: flex;
+      align-items: center;
+      min-height: 32px;
+      overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+    }
+    .ref-track {
+      display: flex;
+      align-items: center;
+      gap: 2.2rem;
+      white-space: nowrap;
+      width: max-content;
+      animation: tickerScroll 40s linear infinite;
+    }
+    .ref-items { display: flex; align-items: center; gap: 2.2rem; }
+    .ref-items span { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 500; }
+    .ref-items span::before { content: '•'; color: var(--pink-hi); }
+    @keyframes tickerScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(5, 6, 8, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 66px;
+      gap: 0.75rem;
+    }
+    .nav-left { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+    .menu-toggle {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      border: 1px solid var(--line-hi);
+      background: var(--panel-2);
+      color: var(--text);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .menu-toggle span { width: 17px; height: 2px; border-radius: 2px; background: var(--text); display: block; }
+    .brand {
+      text-decoration: none;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      user-select: none;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      background: var(--brand-grad);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 4px 14px var(--brand-glow);
+      cursor: pointer;
+    }
+    .brand small { font-size: 11px; color: var(--sub); border-left: 1px solid var(--line-hi); padding-left: 0.6rem; font-weight: 500; }
+
+    .nav-links { display: flex; gap: 1.75rem; }
+    .nav-links a { color: var(--sub); text-decoration: none; font-size: 14px; font-weight: 500; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 4, 8, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 110;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+    }
+    .drawer-backdrop.active { opacity: 1; visibility: visible; pointer-events: auto; }
+    .drawer {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: min(320px, 88vw);
+      background: var(--panel);
+      border-right: 1px solid var(--line-hi);
+      z-index: 115;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      overflow-y: auto;
+    }
+    .drawer.active { transform: translateX(0); }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 0.85rem; border-bottom: 1px solid var(--line); }
+    .drawer-section { display: grid; gap: 0.45rem; }
+    .drawer-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); margin-bottom: 0.15rem; }
+    .drawer-link { width: 100%; justify-content: space-between; text-align: left; }
+
+    .btn-primary, .btn-secondary, .btn-danger {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      border-radius: 10px;
+      white-space: nowrap;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .btn-primary {
+      background: var(--brand-grad);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 0.72rem 1.25rem;
+      min-height: 46px;
+      box-shadow: 0 6px 22px rgba(236, 72, 153, 0.22), 0 4px 14px rgba(56, 189, 248, 0.18);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--brand-grad-hi); transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--line-hi);
+      padding: 0.72rem 1.2rem;
+      min-height: 46px;
+    }
+    .btn-secondary:hover:not(:disabled) { background: #181d2d; border-color: rgba(236, 72, 153, 0.55); }
+    .btn-secondary.active { background: rgba(56, 189, 248, 0.14); border-color: var(--blue); color: #fff; }
+    .btn-danger {
+      background: rgba(240, 68, 56, 0.14);
+      border: 1px solid rgba(240, 68, 56, 0.45);
+      color: #fca5a5;
+      padding: 0.48rem 0.9rem;
+      min-height: 38px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
+    .btn-sm { min-height: 38px; padding: 0.48rem 0.9rem; font-size: 12.5px; border-radius: 8px; }
+    .btn-lg { min-height: 52px; padding: 0.85rem 1.4rem; font-size: 15px; border-radius: 11px; }
+    .btn-block { width: 100%; }
+
+    .user-chip {
+      display: none;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--panel-2);
+      border: 1px solid var(--line-hi);
+      border-radius: 8px;
+      padding: 0.42rem 0.75rem;
+      font-size: 12px;
+      max-width: 210px;
+    }
+    .user-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .user-chip button { background: none; border: none; color: var(--err); font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    .status-bar { display: none; border-bottom: 1px solid var(--line); background: var(--panel); }
+    .status-bar-inner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 0; flex-wrap: wrap; }
+    .status-bar-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-left: auto; }
+    .badge {
+      font-size: 11px; padding: 0.25rem 0.6rem; border-radius: 5px;
+      border: 1px solid rgba(234, 179, 8, 0.35); color: var(--warn); background: rgba(234, 179, 8, 0.08);
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .badge.ok { border-color: rgba(46, 194, 126, 0.45); color: var(--ok); background: rgba(46, 194, 126, 0.1); }
+    .badge.bad { border-color: rgba(240, 68, 56, 0.45); color: var(--err); background: rgba(240, 68, 56, 0.1); }
+
+    .hero {
+      padding: 2.75rem 0 2.35rem;
+      border-bottom: 1px solid var(--line);
+      background: radial-gradient(circle at 28% -10%, rgba(56, 189, 248, 0.16), transparent 52%),
+                  radial-gradient(circle at 75% -12%, rgba(236, 72, 153, 0.16), transparent 54%);
+    }
+    .hero-wrap { max-width: 760px; margin: 0 auto; text-align: center; }
+    .trust-pill {
+      display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.36rem 0.85rem;
+      border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line-hi);
+      font-size: 12px; color: var(--sub); margin-bottom: 1.15rem;
+    }
+    .trust-pill b { color: var(--text); font-weight: 600; }
+    .trust-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+    .hero h1 { font-size: clamp(2.05rem, 4.6vw, 3.15rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; margin-bottom: 0.85rem; }
+    .grad-text { background: var(--brand-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero p.lead { color: var(--sub); font-size: 15.5px; max-width: 580px; margin: 0 auto 1.65rem; }
+
+    .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.75rem; text-align: center; }
+    .pillar { padding: 0.85rem 0.6rem; border-radius: 10px; background: rgba(12, 14, 20, 0.78); border: 1px solid var(--line); }
+    .pillar-ico {
+      width: 32px; height: 32px; margin: 0 auto 0.5rem; border-radius: 8px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(236, 72, 153, 0.16));
+      color: var(--pink-hi); display: flex; align-items: center; justify-content: center;
+    }
+    .pillar strong { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 0.15rem; }
+    .pillar span { display: block; font-size: 12px; color: var(--sub); }
+
+    .hero-cta-stack { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; max-width: 480px; margin: 0 auto 2rem; }
+    .hero-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+    .metric strong { display: block; font-size: clamp(1.45rem, 3vw, 2rem); font-weight: 700; letter-spacing: -0.03em; color: var(--text); }
+    .metric strong em { font-style: normal; color: var(--blue); font-size: 0.75em; }
+    .metric span { font-size: 12px; color: var(--sub); }
+
+    section.site-sec { padding: 2.6rem 0; border-bottom: 1px solid var(--line); }
+    .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1.35rem; flex-wrap: wrap; }
+    .sec-head h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; }
+    .sec-head p { color: var(--sub); font-size: 14px; }
+
+    .plans { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem; }
+    .plan { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.75rem; display: flex; flex-direction: column; }
+    .plan.featured { border-color: rgba(236, 72, 153, 0.55); box-shadow: 0 12px 34px rgba(236, 72, 153, 0.12); }
+    .plan-top { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--sub); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.65rem; }
+    .plan-badge { background: var(--brand-soft); color: var(--pink-hi); padding: 0.2rem 0.55rem; border-radius: 5px; font-weight: 600; }
+    .plan-price { font-size: 2.35rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+    .plan-price small { font-size: 13px; color: var(--dim); font-weight: 500; }
+    .plan-fee { font-size: 13px; color: var(--sub); padding: 0.5rem 0 1rem; border-bottom: 1px solid var(--line); margin-bottom: 0.85rem; }
+    .plan-list { list-style: none; margin-bottom: 1.45rem; flex: 1; }
+    .plan-list li { display: flex; justify-content: space-between; padding: 0.52rem 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13.5px; }
+    .plan-list li span:first-child { color: var(--sub); }
+
+    .sim { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 2.2rem; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 2rem; }
+    .sim-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
+    .sim-sizes { display: flex; gap: 0.45rem; }
+    .sim-meta { display: flex; justify-content: space-between; font-size: 14px; color: var(--sub); margin-bottom: 0.65rem; }
+    input[type="range"] { width: 100%; accent-color: var(--pink); cursor: pointer; }
+    .split-bar { margin-top: 1rem; height: 6px; background: var(--panel-2); border-radius: 999px; overflow: hidden; display: flex; }
+    .split-bar i { display: block; height: 100%; background: var(--brand-grad); }
+    .split-bar b { display: block; height: 100%; flex: 1; background: var(--line-hi); }
+    .sim-out { border-left: 1px solid var(--line); padding-left: 2rem; }
+    .sim-out small { display: block; font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; }
+    .sim-out strong { display: block; font-size: 2.25rem; font-weight: 700; color: var(--text); margin: 0.25rem 0 0.35rem; }
+    .sim-out p { font-size: 13px; color: var(--sub); }
+
+    .rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; }
+    .rule { padding: 1.4rem; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+    .rule span { font-size: 11.5px; color: var(--blue); display: block; margin-bottom: 0.55rem; font-weight: 600; }
+    .rule h3 { font-size: 15px; font-weight: 600; margin-bottom: 0.35rem; }
+    .rule p { font-size: 13.5px; color: var(--sub); }
+
+    .mt5-showcase { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1.75rem; align-items: start; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.65rem; }
+    .terminal-box { background: #07080d; border: 1px solid var(--line-hi); border-radius: 10px; overflow: hidden; }
+    .term-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.65rem 0.9rem; background: #0e111a; border-bottom: 1px solid var(--line); font-size: 12px; flex-wrap: wrap; }
+    .term-brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+    .term-tabs { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+    .term-tab { background: transparent; border: 1px solid transparent; color: var(--sub); font-size: 11.5px; padding: 0.28rem 0.65rem; border-radius: 6px; cursor: pointer; }
+    .term-tab.active { color: var(--text); background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.45); }
+    .term-body { padding: 0.9rem; min-height: 210px; }
+    .dom-row { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 0.42rem 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 12px; }
+    .dom-row.bid { background: rgba(46, 194, 126, 0.08); color: var(--ok); }
+    .dom-row.ask { background: rgba(240, 68, 56, 0.08); color: var(--err); }
+    .dl-panel h3 { font-size: 1.15rem; font-weight: 600; margin-bottom: 0.4rem; }
+    .dl-panel p { color: var(--sub); font-size: 13.5px; margin-bottom: 1.1rem; }
+    .dl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; margin-bottom: 0.7rem; }
+    .dl-btn { justify-content: space-between; padding: 0.7rem 0.9rem; text-align: left; }
+    .dl-sub { display: block; font-size: 10.5px; font-weight: 400; opacity: 0.85; }
+
+    footer { padding: 2.2rem 0 4.5rem; color: var(--dim); font-size: 12.5px; }
+    .footer-top { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; flex-wrap: wrap; padding-bottom: 1.4rem; border-bottom: 1px solid var(--line); }
+    .footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-top: 1.25rem; font-size: 12px; }
+    .legal-links { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+    .legal-btn { background: none; border: 0; padding: 0; color: var(--sub); font-family: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .social-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+    .soc-btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.5rem 0.9rem; background: var(--panel); color: var(--text); border: 1px solid var(--line-hi); border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: 500; }
+
+    .fab-support { position: fixed; right: 1.15rem; bottom: 1.15rem; z-index: 85; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6); }
+    .fab-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+
+    .overlay {
+      position: fixed; inset: 0; background: rgba(3, 4, 8, 0.85); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 120;
+      opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.16s ease, visibility 0.16s ease;
+    }
+    .overlay.active { opacity: 1; visibility: visible; pointer-events: auto; }
+    .dialog { background: var(--panel); border: 1px solid var(--line-hi); border-radius: 12px; width: 100%; max-width: 490px; padding: 1.75rem; position: relative; max-height: 92vh; overflow-y: auto; }
+    .dialog.dialog-wide { max-width: 620px; }
+    .close-x { position: absolute; top: 0.9rem; right: 1rem; background: none; border: 0; color: var(--sub); font-size: 1.4rem; cursor: pointer; }
+    .legal-doc { display: grid; gap: 0.85rem; margin-top: 1rem; font-size: 13.5px; color: var(--sub); line-height: 1.6; }
+    .legal-doc h4 { color: var(--text); font-size: 13.5px; font-weight: 600; margin-bottom: 0.2rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin: 1rem 0; }
+    .box { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; margin-bottom: 0.8rem; }
+    .kv { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.28rem 0; font-size: 13.5px; }
+    .kv span { color: var(--sub); }
+    .copy-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.6rem; }
+    .promo-row { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: center; }
+    .promo-note { font-size: 12px; color: var(--ok); margin-top: 0.45rem; }
+    .promo-note.err { color: var(--err); }
+    .lbl { display: block; font-size: 12px; color: var(--sub); margin-bottom: 0.3rem; }
+    .inp, .sel {
+      width: 100%; padding: 0.68rem 0.8rem; border: 1px solid var(--line-hi); border-radius: 8px;
+      background: var(--panel-2); color: var(--text); font-size: 14px;
+    }
+    .inp:focus, .sel:focus { outline: none; border-color: var(--pink); }
+    .ack { display: flex; gap: 0.55rem; align-items: flex-start; font-size: 12px; color: var(--sub); margin-bottom: 0.85rem; }
+    .ack input { margin-top: 0.2rem; accent-color: var(--pink); flex-shrink: 0; }
+    .msg { font-size: 13px; color: var(--pink-hi); margin-bottom: 0.7rem; }
+    .msg.err { color: var(--err); }
+    .pending-notice { display: none; margin-top: 0.75rem; padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid rgba(234, 179, 8, 0.45); background: rgba(234, 179, 8, 0.1); color: var(--warn); font-size: 13px; text-align: center; text-transform: uppercase; letter-spacing: 0.06em; }
+    .cert-preview { width: 100%; max-height: 330px; object-fit: contain; border-radius: 8px; border: 1px solid var(--line-hi); background: #07080d; display: none; margin-bottom: 0.75rem; }
+    .cert-empty { padding: 1.25rem; border-radius: 8px; border: 1px dashed var(--line-hi); background: #07080d; color: var(--sub); font-size: 13px; text-align: center; margin-bottom: 0.75rem; }
+
+    /* PANEL ADMIN */
+    #adminSection { display: none; min-height: 100vh; background: var(--bg); }
+    .admin-main { padding: 1.75rem 0 3.5rem; display: grid; gap: 1.35rem; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.85rem; }
+    .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; }
+    .kpi small { color: var(--sub); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; display: block; }
+    .kpi strong { font-size: 1.5rem; font-weight: 700; display: block; margin-top: 0.2rem; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.35rem; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .card-head h2 { font-size: 1.05rem; font-weight: 700; }
+    .admin-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem; }
+    .admin-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+    .admin-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 0.65rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { color: var(--sub); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .cert-thumb { width: 96px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line-hi); background: #07080d; }
+    .toast { position: fixed; right: 1rem; bottom: 1rem; z-index: 220; background: var(--panel-2); border: 1px solid var(--ok); color: var(--text); padding: 0.7rem 1rem; border-radius: 9px; font-size: 13px; display: none; }
+
+    @media (max-width: 900px) {
+      .plans, .sim, .mt5-showcase, .kpis, .admin-grid-2, .admin-grid-3, .admin-grid-4 { grid-template-columns: 1fr; }
+      .sim-out { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 1.4rem; }
+      .rules { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .nav { flex-wrap: wrap; row-gap: 0.5rem; padding-block: 0.5rem; }
+      .brand { font-size: 14.5px; }
+      .brand small { display: none; }
+      .nav-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+      .top-announcement-inner { flex-wrap: wrap; padding-block: 0.35rem; }
+      .hero-cta-stack, .rules, .dl-grid { grid-template-columns: 1fr; }
+      .pillars { gap: 0.45rem; }
+      .pillar { padding: 0.75rem 0.4rem; }
+      .user-chip { max-width: 145px; }
+      .btn-sm { padding: 0.45rem 0.72rem; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="publicApp">
+    <div class="top-announcement">
+      <div class="container top-announcement-inner">
+        <span>Evaluaciones de $500 y $1,000 USD · Pago único en CUP o USDT</span>
+        <span class="top-pill mono">MT5 Oficial</span>
+      </div>
+    </div>
+
+    <div class="ref-bar mono">
+      <div class="container ref-bar-inner">
+        <div class="ref-track">
+          <div class="ref-items">
+            <span>NAS100</span><span>NQ1!</span><span>ES1!</span><span>US30</span><span>XAUUSD</span>
+            <span>EURUSD</span><span>GBPUSD</span><span>BTCUSD</span><span>NVDA</span><span>AAPL</span>
+          </div>
+          <div class="ref-items" aria-hidden="true">
+            <span>NAS100</span><span>NQ1!</span><span>ES1!</span><span>US30</span><span>XAUUSD</span>
+            <span>EURUSD</span><span>GBPUSD</span><span>BTCUSD</span><span>NVDA</span><span>AAPL</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <header>
+      <div class="container nav">
+        <div class="nav-left">
+          <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Abrir menú" onclick="toggleDrawer()">
+            <span></span><span></span><span></span>
+          </button>
+          <div class="brand">
+            <span class="brand-mark" id="secretAdminTrigger">NF</span>
+            <a href="#" style="text-decoration:none;color:inherit;">Nexo Funded</a>
+            <small class="mono">MT5</small>
+          </div>
+        </div>
+        <nav class="nav-links">
+          <a href="#cuentas">Evaluaciones</a>
+          <a href="#simulador">Simulador</a>
+          <a href="#reglas">Reglas</a>
+          <a href="#plataforma">Plataforma</a>
+        </nav>
+        <div class="nav-actions">
+          <button type="button" class="btn-secondary btn-sm" id="openAuthBtn" onclick="openAuth('login')">Iniciar sesión</button>
+          <div class="user-chip" id="userChip">
+            <span id="userLabel">trader@email.com</span>
+            <button type="button" onclick="logoutUser()">Salir</button>
+          </div>
+          <button type="button" class="btn-primary btn-sm" id="openSignupBtn" onclick="openAuth('signup')">Crear cuenta</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+    <aside class="drawer" id="navDrawer">
+      <div class="drawer-head">
+        <span class="brand"><span class="brand-mark">NF</span><span>Menú Nexo</span></span>
+        <button type="button" class="close-x" style="position:static;" onclick="closeDrawer()">&times;</button>
+      </div>
+      <div class="drawer-section">
+        <span class="drawer-label mono">Validación</span>
+        <button type="button" class="btn-primary btn-sm drawer-link" onclick="openCertificates()">
+          <span>Certificados</span><span class="mono">Fase 1</span>
+        </button>
+      </div>
+      <div class="drawer-section">
+        <span class="drawer-label mono">Descargar MetaTrader 5</span>
+        <a href="https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm drawer-link"><span>MT5 Windows</span><span class="mono">↓</span></a>
+        <a href="https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/MetaTrader5.dmg" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm drawer-link"><span>MT5 macOS</span><span class="mono">↓</span></a>
+        <a href="https://download.mql5.com/cdn/mobile/mt5/android" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm drawer-link"><span>MT5 Android</span><span class="mono">↗</span></a>
+        <a href="https://download.mql5.com/cdn/mobile/mt5/ios" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm drawer-link"><span>MT5 iPhone / iPad</span><span class="mono">↗</span></a>
+        <a href="https://trade.mql5.com/trade" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm drawer-link"><span>MT5 WebTerminal</span><span class="mono">↗</span></a>
+      </div>
+      <div class="drawer-section">
+        <span class="drawer-label mono">Secciones</span>
+        <a href="#cuentas" class="btn-secondary btn-sm drawer-link" onclick="closeDrawer()"><span>Evaluaciones</span><span>→</span></a>
+        <a href="#simulador" class="btn-secondary btn-sm drawer-link" onclick="closeDrawer()"><span>Simulador</span><span>→</span></a>
+        <a href="#reglas" class="btn-secondary btn-sm drawer-link" onclick="closeDrawer()"><span>Reglas</span><span>→</span></a>
+      </div>
+    </aside>
+
+    <div class="status-bar" id="traderBanner">
+      <div class="container status-bar-inner">
+        <div>
+          <div style="font-size:14px;font-weight:600;" id="traderBannerTitle">Estado de cuenta</div>
+          <div class="mono" style="font-size:12px;color:var(--sub);" id="traderBannerDetail"></div>
+        </div>
+        <div class="status-bar-actions">
+          <span class="badge mono" id="traderStatusPill">Pendiente</span>
+          <button type="button" class="btn-primary btn-sm" id="viewMt5Btn" onclick="openTraderAccount()" style="display:none;">Ver cuenta MT5</button>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <div class="hero">
+        <div class="container hero-wrap">
+          <div class="trust-pill">
+            <span class="trust-dot"></span>
+            <span>Infraestructura <b>MetaTrader 5</b> · Liquidación local e internacional</span>
+          </div>
+          <h1>Impulsamos tu operativa con <span class="grad-text">reglas claras.</span></h1>
+          <p class="lead">Elige una cuenta de evaluación de $500 o $1,000 USD con tarifa única, opera sin límite de días y recibe tus credenciales tras validar tu comprobante.</p>
+
+          <div class="pillars">
+            <div class="pillar">
+              <div class="pillar-ico">⏱</div>
+              <strong>Sin reloj</strong>
+              <span>Duración ilimitada</span>
+            </div>
+            <div class="pillar">
+              <div class="pillar-ico">💳</div>
+              <strong>Tarifa única</strong>
+              <span>CUP o USDT sin cuotas</span>
+            </div>
+            <div class="pillar">
+              <div class="pillar-ico">💬</div>
+              <strong>Soporte directo</strong>
+              <span>Atención por WhatsApp</span>
+            </div>
+          </div>
+
+          <div class="hero-cta-stack">
+            <a href="#cuentas" class="btn-primary btn-lg btn-block">Comenzar ahora</a>
+            <a href="#reglas" class="btn-secondary btn-lg btn-block">Cómo funciona</a>
+          </div>
+
+          <div class="hero-metrics mono">
+            <div class="metric"><strong>$500 <em>/ $1K</em></strong><span>Cuentas disponibles</span></div>
+            <div class="metric"><strong>8<em>%</em></strong><span>Objetivo de fase</span></div>
+            <div class="metric"><strong>10<em>%</em></strong><span>Drawdown máximo</span></div>
+          </div>
+        </div>
+      </div>
+
+      <section class="site-sec" id="cuentas">
+        <div class="container">
+          <div class="sec-head">
+            <h2>Evaluaciones disponibles</h2>
+            <p>Pago único por BANDEC, BPA o USDT (TRC20 / BEP20).</p>
+          </div>
+          <div class="plans">
+            <article class="plan">
+              <div class="plan-top"><span>Nivel 01</span><span>Estándar</span></div>
+              <div class="plan-price mono">$500 <small>USD</small></div>
+              <div class="plan-fee mono" id="planFee500">6.3 USDT · 6,300 CUP</div>
+              <ul class="plan-list">
+                <li><span>Objetivo</span><span class="mono">8% ($40)</span></li>
+                <li><span>Drawdown diario</span><span class="mono">5% ($25)</span></li>
+                <li><span>Drawdown total</span><span class="mono">10% ($50)</span></li>
+                <li><span>Duración</span><span class="mono">Ilimitada</span></li>
+                <li><span>Plataforma</span><span class="mono">MetaTrader 5</span></li>
+              </ul>
+              <button type="button" class="btn-secondary btn-lg btn-block" onclick="openCheckout('500')">Solicitar cuenta $500</button>
+            </article>
+
+            <article class="plan featured">
+              <div class="plan-top"><span>Nivel 02</span><span class="plan-badge mono">Más elegida</span></div>
+              <div class="plan-price mono">$1,000 <small>USD</small></div>
+              <div class="plan-fee mono" id="planFee1000">10 USDT · 10,000 CUP</div>
+              <ul class="plan-list">
+                <li><span>Objetivo</span><span class="mono">8% ($80)</span></li>
+                <li><span>Drawdown diario</span><span class="mono">5% ($50)</span></li>
+                <li><span>Drawdown total</span><span class="mono">10% ($100)</span></li>
+                <li><span>Duración</span><span class="mono">Ilimitada</span></li>
+                <li><span>Plataforma</span><span class="mono">MetaTrader 5</span></li>
+              </ul>
+              <button type="button" class="btn-primary btn-lg btn-block" onclick="openCheckout('1,000')">Solicitar cuenta $1,000</button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="site-sec" id="simulador">
+        <div class="container">
+          <div class="sim">
+            <div>
+              <div class="sim-top">
+                <span style="font-size:14px;color:var(--sub);">Base de cálculo</span>
+                <div class="sim-sizes">
+                  <button type="button" class="btn-secondary btn-sm" id="sim500" onclick="setSimBase(500)">$500</button>
+                  <button type="button" class="btn-secondary btn-sm active" id="sim1000" onclick="setSimBase(1000)">$1,000</button>
+                </div>
+              </div>
+              <div class="sim-meta">
+                <span>Retorno mensual estimado</span>
+                <strong class="mono" style="color:var(--pink-hi);" id="pctLabel">10% sobre $1,000 ($100 USD)</strong>
+              </div>
+              <input type="range" id="profitRange" min="2" max="25" value="10" oninput="updateCalc()">
+              <div class="split-bar"><i style="width:80%"></i><b></b></div>
+            </div>
+            <div class="sim-out">
+              <small class="mono">Estimación neta del trader</small>
+              <strong class="mono" id="payoutVal">$80.00 USD</strong>
+              <p>Cálculo ilustrativo según reglas vigentes antes de comisiones de red.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="site-sec" id="reglas">
+        <div class="container">
+          <div class="sec-head">
+            <h2>Reglas de operación</h2>
+            <p>Parámetros transparentes de evaluación y liquidación.</p>
+          </div>
+          <div class="rules">
+            <div class="rule"><span class="mono">01 · REPARTO</span><h3>Reparto 80/20</h3><p>El 80% del beneficio fondeado es para el trader y el 20% para la firma.</p></div>
+            <div class="rule"><span class="mono">02 · RIESGO</span><h3>Control de drawdown</h3><p>Límite diario del 5% y total del 10% sobre el capital inicial.</p></div>
+            <div class="rule"><span class="mono">03 · ACTIVOS</span><h3>Mercados abiertos</h3><p>Índices, futuros, acciones, metales, divisas y cripto sin mínimo de sesiones.</p></div>
+            <div class="rule"><span class="mono">04 · ACTIVACIÓN</span><h3>Validación directa</h3><p>Tu solicitud llega al instante al panel de administración y recibes tus credenciales tras validar el pago.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="site-sec" id="plataforma">
+        <div class="container">
+          <div class="sec-head">
+            <h2>Terminal MetaTrader 5</h2>
+            <p>Descarga oficial para escritorio, móvil o navegador.</p>
+          </div>
+
+          <div class="mt5-showcase">
+            <div class="terminal-box">
+              <div class="term-head mono">
+                <div class="term-brand"><span>NexoFunded-Server</span></div>
+                <div class="term-tabs">
+                  <button type="button" class="term-tab active" onclick="switchTermTab('chart', this)">Gráfico</button>
+                  <button type="button" class="term-tab" onclick="switchTermTab('dom', this)">Profundidad</button>
+                  <button type="button" class="term-tab" onclick="switchTermTab('log', this)">Ejecución</button>
+                </div>
+              </div>
+
+              <div class="term-body mono" id="termChartView">
+                <svg viewBox="0 0 360 150" style="width:100%;height:152px;margin-bottom:0.55rem;background:#090b12;border-radius:6px;border:1px solid var(--line);">
+                  <defs>
+                    <linearGradient id="nfLine" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#38bdf8"/>
+                      <stop offset="100%" stop-color="#ec4899"/>
+                    </linearGradient>
+                  </defs>
+                  <polyline fill="none" stroke="url(#nfLine)" stroke-width="2.5" points="12,120 52,102 92,108 132,80 172,86 212,58 252,64 292,38 345,24" />
+                </svg>
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub);">
+                  <span>Terminal MT5 · Ejecución institucional</span>
+                  <span style="color:var(--ok);">● Conectado</span>
+                </div>
+              </div>
+
+              <div class="term-body mono" id="termDomView" style="display:none;">
+                <div class="dom-row" style="color:var(--dim);"><span>Nivel</span><span>Volumen</span><span>Precio</span></div>
+                <div class="dom-row ask"><span>ASK 3</span><span>1.40</span><span>21,486.5</span></div>
+                <div class="dom-row ask"><span>ASK 2</span><span>0.85</span><span>21,485.0</span></div>
+                <div class="dom-row ask"><span>ASK 1</span><span>0.50</span><span>21,483.5</span></div>
+                <div class="dom-row bid"><span>BID 1</span><span>0.60</span><span>21,482.0</span></div>
+                <div class="dom-row bid"><span>BID 2</span><span>1.10</span><span>21,480.5</span></div>
+                <div class="dom-row bid"><span>BID 3</span><span>2.00</span><span>21,479.0</span></div>
+              </div>
+
+              <div class="term-body mono" id="termLogView" style="display:none;font-size:12px;color:var(--sub);">
+                <div style="padding:0.45rem 0;border-bottom:1px solid var(--line);">[09:34:12] Order #88412 executed: BUY 0.20 NAS100</div>
+                <div style="padding:0.45rem 0;border-bottom:1px solid var(--line);">[09:34:12] Risk check: Daily DD 0.0% / Max DD 0.0%</div>
+                <div style="padding:0.45rem 0;">[09:41:05] TP/SL synced with NexoFunded-Server</div>
+              </div>
+            </div>
+
+            <div class="dl-panel">
+              <h3>Instala MetaTrader 5</h3>
+              <p>Usa los instaladores oficiales de MetaQuotes y accede con el servidor y credenciales que recibirás al validar tu cuenta.</p>
+              <div class="dl-grid">
+                <a href="https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" target="_blank" rel="noopener noreferrer" class="btn-primary dl-btn"><span>Windows PC<small class="dl-sub mono">mt5setup.exe</small></span><span>↓</span></a>
+                <a href="https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/MetaTrader5.dmg" target="_blank" rel="noopener noreferrer" class="btn-secondary dl-btn"><span>macOS<small class="dl-sub mono">MetaTrader5.dmg</small></span><span>↓</span></a>
+                <a href="https://download.mql5.com/cdn/mobile/mt5/android" target="_blank" rel="noopener noreferrer" class="btn-secondary dl-btn"><span>Android<small class="dl-sub mono">Google Play / APK</small></span><span>↗</span></a>
+                <a href="https://download.mql5.com/cdn/mobile/mt5/ios" target="_blank" rel="noopener noreferrer" class="btn-secondary dl-btn"><span>iPhone / iPad<small class="dl-sub mono">App Store iOS</small></span><span>↗</span></a>
+              </div>
+              <a href="https://trade.mql5.com/trade" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm btn-block">Abrir MT5 WebTerminal ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-top">
+          <div class="mono" style="max-width:560px;">Nexo Funded · Evaluación simulada en MT5 · Operar apalancado implica riesgo de pérdida.</div>
+          <div class="social-row">
+            <a href="https://wa.me/5352443500" target="_blank" rel="noopener noreferrer" class="soc-btn">WhatsApp</a>
+            <a href="https://instagram.com/nexofunded" target="_blank" rel="noopener noreferrer" class="soc-btn">Instagram</a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <div class="legal-links">
+            <button type="button" class="legal-btn" onclick="openLegal('terms')">Términos y Condiciones</button>
+            <button type="button" class="legal-btn" onclick="openLegal('privacy')">Política de Privacidad</button>
+          </div>
+          <div class="mono">© 2026 Nexo Funded. Todos los derechos reservados.</div>
+        </div>
+      </div>
+    </footer>
+
+    <a href="https://wa.me/5352443500" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm fab-support">
+      <span class="fab-dot"></span><span>Soporte</span><span>↗</span>
+    </a>
+  </div>
+
+  <!-- VISTA PANEL ADMIN -->
+  <div id="adminSection">
+    <header>
+      <div class="container nav">
+        <div class="brand">
+          <span class="brand-mark">NF</span>
+          <span>Panel Admin · Nexo Funded</span>
+        </div>
+        <div class="nav-actions">
+          <button type="button" class="btn-secondary btn-sm" onclick="closeAdminView(false)">Volver a la web</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="closeAdminView(true)">Bloquear</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container admin-main">
+      <div class="card">
+        <div class="card-head">
+          <h2>Precios de Evaluaciones (CUP y USDT)</h2>
+          <span class="mono" style="font-size:12px;color:var(--sub);">Guardado en este navegador</span>
+        </div>
+        <form id="pricesForm" class="admin-grid-4">
+          <div>
+            <label for="cfgUsdt500" class="lbl">Cuenta $500 · USDT</label>
+            <input id="cfgUsdt500" type="number" step="0.01" min="0.1" class="inp mono" required />
+          </div>
+          <div>
+            <label for="cfgCup500" class="lbl">Cuenta $500 · CUP</label>
+            <input id="cfgCup500" type="number" step="1" min="1" class="inp mono" required />
+          </div>
+          <div>
+            <label for="cfgUsdt1000" class="lbl">Cuenta $1,000 · USDT</label>
+            <input id="cfgUsdt1000" type="number" step="0.01" min="0.1" class="inp mono" required />
+          </div>
+          <div>
+            <label for="cfgCup1000" class="lbl">Cuenta $1,000 · CUP</label>
+            <input id="cfgCup1000" type="number" step="1" min="1" class="inp mono" required />
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <button type="submit" class="btn-primary btn-sm">Guardar tarifas</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Códigos promocionales</h2>
+          <span class="mono" style="font-size:12px;color:var(--sub);">Guardado en este navegador</span>
+        </div>
+        <form id="promoForm" class="admin-grid-2" style="margin-bottom:1rem;">
+          <div>
+            <label for="newPromoCode" class="lbl">Código (ej: NEXO20)</label>
+            <input id="newPromoCode" type="text" class="inp mono" placeholder="NEXO20" style="text-transform:uppercase;" required />
+          </div>
+          <div>
+            <label for="newPromoPct" class="lbl">Descuento (%)</label>
+            <input id="newPromoPct" type="number" min="1" max="100" class="inp mono" placeholder="20" required />
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <button type="submit" class="btn-primary btn-sm">Agregar / Actualizar cupón</button>
+          </div>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Código</th><th>Descuento</th><th>Estado</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="promosBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Mis traders</h2><span class="mono" style="font-size:12px;color:var(--sub);">Solo en este navegador</span></div>
+        <label for="tkPaste" class="lbl">Pega un aviso de Telegram (opcional)</label>
+        <textarea id="tkPaste" class="inp" rows="3" oninput="fillTrader()"></textarea>
+        <div class="admin-grid-3" style="margin-top:0.75rem;">
+          <input id="tkEmail" type="email" class="inp" placeholder="Correo" />
+          <input id="tkName" type="text" class="inp" placeholder="Nombre" />
+          <input id="tkWa" type="tel" class="inp" placeholder="WhatsApp" />
+          <select id="tkState" class="sel"></select>
+          <input id="tkPlan" type="text" class="inp" placeholder="Cuenta ($500 / $1,000)" />
+          <input id="tkNote" type="text" class="inp" placeholder="Notas (pago...)" />
+          <input id="tkLogin" type="text" class="inp mono" placeholder="Login MT5" />
+          <input id="tkPassword" type="text" class="inp mono" placeholder="Contraseña MT5" autocomplete="off" />
+          <input id="tkServer" type="text" class="inp mono" placeholder="Servidor MT5" />
+        </div>
+        <div style="display:flex;gap:0.55rem;flex-wrap:wrap;margin:0.75rem 0;">
+          <button type="button" class="btn-primary btn-sm" onclick="saveTk()">Guardar trader</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="downloadTk()">Descargar traders.txt</button>
+        </div>
+        <label for="tkPass" class="lbl">Tu clave del archivo web (12 caracteres o más)</label>
+        <input id="tkPass" type="password" class="inp" autocomplete="off" />
+        <div style="display:flex;gap:0.55rem;flex-wrap:wrap;margin:0.75rem 0;">
+          <button type="button" class="btn-primary btn-sm" onclick="downloadWebTk()">Descargar para GitHub (cifrado)</button>
+          <button type="button" class="btn-secondary btn-sm" onclick="loadWebTk()">Cargar desde la web</button>
+        </div>
+        <label for="tkFile" class="lbl">Cargar traders.txt</label>
+        <input id="tkFile" type="file" class="inp" accept=".txt,text/plain" onchange="loadTk(this)" />
+        <div class="table-wrap" style="margin-top:0.75rem;">
+          <table><thead><tr><th>Trader</th><th>Estado</th><th>Datos</th><th></th></tr></thead><tbody id="tkBody"></tbody></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Publicar cambios para todos</h2></div>
+        <label for="pubFile" class="lbl">Guarda tus cambios, elige tu index.html más reciente, descarga el nuevo y súbelo a tu hosting</label>
+        <input id="pubFile" type="file" class="inp" accept=".html,text/html" />
+        <button type="button" class="btn-primary btn-sm" style="margin-top:0.75rem;" onclick="publishSite()">Descargar página actualizada</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PIN -->
+  <div class="overlay" id="adminPinModal">
+    <div class="dialog">
+      <button class="close-x" type="button" onclick="closePinModal()">&times;</button>
+      <h3 style="font-size:1.2rem;">Acceso Admin · Nexo Funded</h3>
+      <p style="color:var(--sub);font-size:13.5px;margin-top:0.2rem;">Ingresa tu PIN de administrador.</p>
+      <form id="pinForm" class="box" style="margin-top:0.9rem;display:grid;gap:0.75rem;">
+        <div>
+          <label for="adminPinInput" class="lbl">PIN de acceso</label>
+          <input id="adminPinInput" type="password" class="inp mono" placeholder="••••••••••" autocomplete="off" required />
+        </div>
+        <p id="pinError" class="msg err" style="display:none;margin:0;">PIN incorrecto.</p>
+        <button type="submit" class="btn-primary btn-lg btn-block">Entrar al panel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CERTIFICADOS -->
+  <div class="overlay" id="certModal">
+    <div class="dialog dialog-wide">
+      <button class="close-x" type="button" onclick="closeCertificates()">&times;</button>
+      <h3 style="font-size:1.2rem;">Certificados · Fase 1 Aprobada</h3>
+      <div class="box" style="margin-top:0.9rem;">
+        <img id="certImg" class="cert-preview" alt="Certificado" />
+        <div id="certEmpty" class="cert-empty">Inicia sesión con tu correo para consultar tu certificado de Fase 1.</div>
+        <div class="kv"><span>Titular</span><strong class="mono" id="certHolder">—</strong></div>
+        <div class="kv"><span>Correo</span><span class="mono" id="certEmail">—</span></div>
+        <div class="kv"><span>Estado</span><span class="mono" style="color:var(--ok);" id="certStatusTxt">—</span></div>
+        <div class="kv"><span>Firma</span><span class="mono" style="color:var(--blue);" id="certSig">Ezequiel Garcia · Nexo Funded</span></div>
+        <div class="copy-pair" id="certActions" style="display:none;">
+          <a id="certOpenLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-sm">Abrir imagen</a>
+          <a id="certDownloadLink" href="#" download="certificado-fase-1.png" class="btn-primary btn-sm">Descargar</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUENTA MT5 -->
+  <div class="overlay" id="mt5AccountModal">
+    <div class="dialog">
+      <button class="close-x" type="button" onclick="closeTraderAccount()">&times;</button>
+      <h3 style="font-size:1.2rem;">Credenciales MetaTrader 5</h3>
+      <p style="color:var(--sub);font-size:13.5px;margin-top:0.2rem;" id="mt5ModalSub"></p>
+      <div class="box" style="margin-top:0.9rem;">
+        <div class="kv"><span>Estado</span><strong class="mono" id="mt5StateVal">—</strong></div>
+        <div class="kv"><span>Servidor</span><span class="mono" id="mt5ServerVal">—</span></div>
+        <div class="kv"><span>Login MT5</span><span class="mono" id="mt5LoginVal">—</span></div>
+        <div class="kv"><span>Contraseña</span><span class="mono" id="mt5PassVal">—</span></div>
+        <div class="copy-pair">
+          <button class="btn-secondary btn-sm" type="button" onclick="copyText('mt5LoginVal', this)">Copiar login</button>
+          <button class="btn-secondary btn-sm" type="button" onclick="copyText('mt5PassVal', this)">Copiar clave</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT -->
+  <div class="overlay" id="checkoutModal">
+    <div class="dialog">
+      <button class="close-x" type="button" onclick="closeCheckout()">&times;</button>
+      <h3 id="mTitle" style="font-size:1.2rem;">Evaluación $1,000 USD</h3>
+      <p style="color:var(--sub);font-size:13.5px;margin-top:0.2rem;">Verifica el método de pago, copia el destino y confirma tu solicitud.</p>
+      <div class="grid-2">
+        <button type="button" class="btn-secondary btn-sm active" id="btnBandec" onclick="selectMethod('bandec')">BANDEC</button>
+        <button type="button" class="btn-secondary btn-sm" id="btnBpa" onclick="selectMethod('bpa')">BPA</button>
+        <button type="button" class="btn-secondary btn-sm" id="btnTrc20" onclick="selectMethod('trc20')">USDT TRC20</button>
+        <button type="button" class="btn-secondary btn-sm" id="btnBep20" onclick="selectMethod('bep20')">USDT BEP20</button>
+      </div>
+      <div class="box">
+        <label for="promoInput" class="lbl">Código de descuento (opcional)</label>
+        <div class="promo-row">
+          <input id="promoInput" type="text" class="inp mono" placeholder="Ej: NEXO15" style="text-transform:uppercase;" />
+          <button type="button" class="btn-secondary btn-sm" onclick="applyPromoCode()">Aplicar</button>
+        </div>
+        <div id="promoNote" class="promo-note mono" style="display:none;"></div>
+      </div>
+      <div id="panelBandec" class="box">
+        <div class="kv"><span>Importe</span><strong class="mono" id="cupBandec">10,000 CUP</strong></div>
+        <div class="kv"><span>Tarjeta</span><span class="mono" id="valBandec">9205-0699-9389-9078</span></div>
+        <div class="kv"><span>Confirmar a</span><span class="mono" style="color:var(--blue);" id="phoneBandec">+53 52443500</span></div>
+        <div class="copy-pair">
+          <button class="btn-secondary btn-sm" type="button" onclick="copyText('valBandec', this)">Copiar tarjeta</button>
+          <button class="btn-secondary btn-sm" type="button" onclick="copyText('phoneBandec', this)">Copiar teléfono</button>
+        </div>
+      </div>
+      <div id="panelBpa" class="box" style="display:none;">
+        <div class="kv"><span>Importe</span><strong class="mono" id="cupBpa">10,000 CUP</strong></div>
+        <div class="kv"><span>Tarjeta</span><span class="mono" id="valBpa">9238-1299-7353-0548</span></div>
+        <div class="kv"><span>Confirmar a</span><span class="mono" style="color:var(--blue);" id="phoneBpa">+53 52443500</span></div>
+        <div class="copy-pair">
+          <button class="btn-secondary btn-sm" type="button" onclick="copyText('valBpa', this)">Copiar tarjeta</button>
+          <button class="btn-secondary btn-sm" type="button" onclick="copyText('phoneBpa', this)">Copiar teléfono</button>
+        </div>
+      </div>
+      <div id="panelTrc20" class="box" style="display:none;">
+        <div class="kv"><span>Importe</span><strong class="mono" id="usdtTrc20">10 USDT</strong></div>
+        <div class="kv"><span>Red</span><span class="mono" style="color:var(--blue);">TRC20</span></div>
+        <div class="kv"><span>Wallet</span><span class="mono" id="valTrc20" style="font-size:12px;word-break:break-all;">TLL4ens7g7Dthbzs4mhcRm3mH3KbMmt5F3</span></div>
+        <div style="margin-top:0.6rem;"><button class="btn-secondary btn-sm btn-block" type="button" onclick="copyText('valTrc20', this)">Copiar wallet</button></div>
+      </div>
+      <div id="panelBep20" class="box" style="display:none;">
+        <div class="kv"><span>Importe</span><strong class="mono" id="usdtBep20">10 USDT</strong></div>
+        <div class="kv"><span>Red</span><span class="mono">BEP20</span></div>
+        <div class="kv"><span>Wallet</span><span class="mono" id="valBep20" style="font-size:12px;word-break:break-all;">0x1a3EB45A9aD6C77F3258763E9be9CbAb79b45407</span></div>
+        <div style="margin-top:0.6rem;"><button class="btn-secondary btn-sm btn-block" type="button" onclick="copyText('valBep20', this)">Copiar wallet</button></div>
+      </div>
+      <div class="box">
+        <label for="traderEmail" class="lbl">Correo de tu cuenta</label>
+        <input id="traderEmail" type="email" class="inp" placeholder="trader@correo.com" />
+      </div>
+      <div id="verifyCard" class="box">
+        <label for="txCode" class="lbl">Número de transacción</label>
+        <input id="txCode" type="text" class="inp mono" placeholder="Ej: AY600Y3AYO999" style="text-transform:uppercase;" />
+      </div>
+      <div id="verifyCrypto" class="box" style="display:none;">
+        <div style="display:grid;gap:0.6rem;">
+          <div><label for="walletAddr" class="lbl">Billetera del pagador</label><input id="walletAddr" type="text" class="inp mono" placeholder="T... (TRC20) o 0x... (BEP20)" /></div>
+          <div><label for="txHash" class="lbl">Hash / TxID</label><input id="txHash" type="text" class="inp mono" placeholder="Pega el hash de la operación" /></div>
+        </div>
+      </div>
+      <div class="ack">
+        <input type="checkbox" id="riskAck" />
+        <label for="riskAck">Acepto los <button type="button" class="legal-btn" onclick="openLegal('terms')">Términos y Condiciones</button> y las reglas de drawdown (5% diario / 10% total).</label>
+      </div>
+      <p id="payError" class="msg err" style="display:none;"></p>
+      <button class="btn-primary btn-lg btn-block" id="confirmOrderBtn" type="button" onclick="confirmOrder()">Confirmar solicitud</button>
+      <div id="pendingNotice" class="pending-notice mono"></div>
+    </div>
+  </div>
+
+  <!-- AUTH -->
+  <div class="overlay" id="authModal">
+    <div class="dialog">
+      <button class="close-x" type="button" onclick="closeAuth()">&times;</button>
+      <h3 style="font-size:1.2rem;">Portal de Traders</h3>
+      <p style="color:var(--sub);font-size:13.5px;margin-top:0.2rem;">Crea tu cuenta o inicia sesión.</p>
+      <div class="grid-2">
+        <button type="button" class="btn-secondary btn-sm active" id="tabSignup" onclick="switchAuthTab('signup')">Crear cuenta</button>
+        <button type="button" class="btn-secondary btn-sm" id="tabLogin" onclick="switchAuthTab('login')">Iniciar sesión</button>
+      </div>
+      <p id="authMsg" class="msg" style="display:none;"></p>
+      <form id="signupForm" class="box" style="display:grid;gap:0.7rem;">
+        <div><label for="regName" class="lbl">Nombre completo</label><input id="regName" type="text" class="inp" required /></div>
+        <div><label for="regWa" class="lbl">WhatsApp</label><input id="regWa" type="tel" class="inp mono" placeholder="+53 " required /></div>
+        <div><label for="regEmail" class="lbl">Correo electrónico</label><input id="regEmail" type="email" class="inp" required /></div>
+        <div><label for="regPass" class="lbl">Contraseña (mín. 6 caracteres)</label><input id="regPass" type="password" class="inp" minlength="6" required /></div>
+        <button type="submit" class="btn-primary btn-lg btn-block">Registrarme</button>
+      </form>
+      <form id="loginForm" class="box" style="display:none;gap:0.7rem;">
+        <div><label for="loginEmail" class="lbl">Correo electrónico</label><input id="loginEmail" type="email" class="inp" required /></div>
+        <div><label for="loginPass" class="lbl">Contraseña</label><input id="loginPass" type="password" class="inp" required /></div>
+        <button type="button" class="legal-btn" onclick="showReset()">¿Olvidaste tu contraseña?</button>
+        <button type="submit" class="btn-primary btn-lg btn-block">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- RECUPERAR CONTRASEÑA -->
+  <div class="overlay" id="resetModal">
+    <div class="dialog">
+      <button class="close-x" type="button" onclick="hideOverlay('resetModal')">&times;</button>
+      <h3 style="font-size:1.2rem;">Recuperar contraseña</h3>
+      <form id="resetForm" class="box" style="display:grid;gap:0.7rem;margin-top:0.9rem;">
+        <div><label for="resetEmail" class="lbl">Correo electrónico</label><input id="resetEmail" type="email" class="inp" required /></div>
+        <div><label for="resetWa" class="lbl">WhatsApp con el que te registraste</label><input id="resetWa" type="tel" class="inp mono" required /></div>
+        <div><label for="resetPass" class="lbl">Nueva contraseña (mín. 6 caracteres)</label><input id="resetPass" type="password" class="inp" minlength="6" required /></div>
+        <p id="resetMsg" class="msg err" style="display:none;margin:0;"></p>
+        <button type="submit" class="btn-primary btn-lg btn-block">Cambiar contraseña</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LEGAL -->
+  <div class="overlay" id="legalModal">
+    <div class="dialog dialog-wide">
+      <button class="close-x" type="button" onclick="closeLegal()">&times;</button>
+      <h3 id="legalTitle" style="font-size:1.2rem;">Términos y Condiciones</h3>
+      <div id="legalBody" class="legal-doc"></div>
+    </div>
+  </div>
+
+  <div class="toast mono" id="toast"></div>
+
+  <script>
+    // Pega aquí los datos de tu bot (quedan visibles para quien revise el código)
+    const TELEGRAM_BOT_TOKEN = '9276415387:AAFdVvOtmwlHDPfzm5tpU57WEmgRgPDoYFk';
+    const TELEGRAM_CHAT_ID = '838026629';
+
+    const sb = null; // sin base de datos: el panel guarda en este navegador
+    const ADMIN_PIN = '55212706Ee';
+    const ADMIN_SESSION_KEY = 'nexo_admin_unlocked_v1';
+    const LOCAL_STATE_KEY = 'nexo_funded_local_state_v2';
+    const LOCAL_USER_KEY = 'nexo_funded_user_v1';
+    const LOCAL_USERS_KEY = 'nexo_funded_users_v1';
+
+    // Precios y cupones publicados (lo actualiza el panel)
+    const SITE = {};
+
+    // Traders cifrados (lo actualiza el panel; no editar a mano)
+    const VAULT = {};
+
+    const enc = new TextEncoder();
+    const toB64 = (buf) => { let t = ''; new Uint8Array(buf).forEach(b => { t += String.fromCharCode(b); }); return btoa(t); };
+    const fromB64 = (t) => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+    async function vaultId(email) {
+      const h = await crypto.subtle.digest('SHA-256', enc.encode(email));
+      return Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, '0')).join('');
+    }
+    async function vaultKey(pass, salt) {
+      const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 600000, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+    async function seal(data, pass) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const d = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await vaultKey(pass, salt), enc.encode(JSON.stringify(data)));
+      return { s: toB64(salt), i: toB64(iv), d: toB64(d) };
+    }
+    async function unseal(box, pass) {
+      const d = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(box.i) }, await vaultKey(pass, fromB64(box.s)), fromB64(box.d));
+      return JSON.parse(new TextDecoder().decode(d));
+    }
+
+    let currentUser = null;
+    let simBase = 1000;
+    let uploadedCertDataUrl = '';
+    let lastBlobUrl = '';
+    const PENDING_MS = 2 * 60 * 60 * 1000;
+
+    const TRADER_STATE_LABELS = {
+      pendiente: 'Pendiente',
+      aprobado: 'Aprobado',
+      fase_1_activa: 'Fase 1 activa',
+      fase_2: 'Fase 2',
+      real: 'Real',
+      suspendido: 'Suspendido',
+      rechazado: 'Rechazado'
+    };
+
+    const PLAN_PRICES = { '500': { usdt: 6.3, cup: 6300 }, '1000': { usdt: 10, cup: 10000 } };
+    let activePromos = [{ code: 'NEXO15', discount_pct: 15, active: true }];
+
+    function notify(title, lines) {
+      const who = (currentUser && currentUser.email) || 'Visitante sin sesión';
+      const text = [title, 'Usuario: ' + who].concat(lines || []).join('\n');
+      fetch('https://api.telegram.org/bot' + TELEGRAM_BOT_TOKEN + '/sendMessage', {
+        method: 'POST',
+        keepalive: true,
+        body: new URLSearchParams({ chat_id: TELEGRAM_CHAT_ID, text })
+      }).catch(() => {});
+    }
+
+    function parsePrices(text) {
+      const out = {};
+      if (!/^\s*PRECIOS/i.test(text)) return null;
+      for (const size of ['500', '1000']) {
+        const m = text.match(new RegExp('^\\s*' + size + '\\s*:\\s*([\\d.]+)\\s*USDT\\s*,\\s*([\\d.,]+)\\s*CUP', 'im'));
+        if (!m) return null;
+        const usdt = Number(m[1]);
+        const cup = Number(m[2].replace(/[.,]/g, ''));
+        if (!(usdt > 0 && cup > 0)) return null;
+        out['usdt_' + size] = usdt;
+        out['cup_' + size] = cup;
+      }
+      return out;
+    }
+
+    // Lee el mensaje fijado del chat; solo vale si lo escribiste tú
+    async function loadPrices() {
+      try {
+        const res = await fetch('https://api.telegram.org/bot' + TELEGRAM_BOT_TOKEN + '/getChat?chat_id=' + TELEGRAM_CHAT_ID, { cache: 'no-store' });
+        const data = await res.json();
+        if (!data.ok) return;
+        const pin = data.result.pinned_message;
+        const mine = pin && pin.from && String(pin.from.id) === TELEGRAM_CHAT_ID;
+        const prices = mine ? parsePrices(pin.text || '') : null;
+        const state = getLocalState();
+        if (!prices && !state.fromPin) return;
+        state.fromPin = Boolean(prices);
+        state.settings = prices || SITE.settings || { usdt_500: 6.3, usdt_1000: 10, cup_500: 6300, cup_1000: 10000 };
+        saveLocalState(state);
+        refreshOrderTotals();
+      } catch (_) {}
+    }
+
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isSafeImageUrl(url) {
+      const v = String(url || '').trim();
+      return /^https:\/\//i.test(v) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(v);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+    }
+
+    function getLocalState() {
+      const fallback = {
+        settings: SITE.settings || { usdt_500: 6.3, usdt_1000: 10, cup_500: 6300, cup_1000: 10000 },
+        promos: SITE.promos || activePromos,
+        rev: SITE.rev || 0,
+        orders: [],
+        traders: [],
+        certificates: []
+      };
+      try {
+        const raw = JSON.parse(localStorage.getItem(LOCAL_STATE_KEY) || 'null');
+        if (!raw || typeof raw !== 'object') return fallback;
+        if ((raw.rev || 0) !== fallback.rev) {
+          raw.settings = fallback.settings; raw.promos = fallback.promos; raw.fromPin = false;
+        }
+        return {
+          settings: Object.assign({}, fallback.settings, raw.settings || {}),
+          promos: Array.isArray(raw.promos) ? raw.promos : fallback.promos,
+          orders: Array.isArray(raw.orders) ? raw.orders : [],
+          traders: Array.isArray(raw.traders) ? raw.traders : [],
+          certificates: Array.isArray(raw.certificates) ? raw.certificates : [],
+          fromPin: Boolean(raw.fromPin),
+          rev: fallback.rev
+        };
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function applyStateToUI(state) {
+      const s = state.settings || {};
+      PLAN_PRICES['500'].usdt = Number(s.usdt_500 || 6.3);
+      PLAN_PRICES['500'].cup = Number(s.cup_500 || 6300);
+      PLAN_PRICES['1000'].usdt = Number(s.usdt_1000 || 10);
+      PLAN_PRICES['1000'].cup = Number(s.cup_1000 || 10000);
+      activePromos = (state.promos || []).filter(p => p.active);
+
+      document.getElementById('planFee500').textContent = formatUsdt(PLAN_PRICES['500'].usdt) + ' · ' + formatCup(PLAN_PRICES['500'].cup);
+      document.getElementById('planFee1000').textContent = formatUsdt(PLAN_PRICES['1000'].usdt) + ' · ' + formatCup(PLAN_PRICES['1000'].cup);
+    }
+
+    function saveLocalState(state) {
+      try { localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(state)); } catch (_) {}
+      applyStateToUI(state);
+      syncTraderBanner(currentUser && currentUser.email);
+      renderAdminAll();
+    }
+
+    function refreshFromSupabase() { renderAdminAll(); }
+
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+    document.getElementById('secretAdminTrigger').addEventListener('click', () => {
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1600);
+      if (logoTapCount >= 5) {
+        logoTapCount = 0;
+        requestAdminAccess();
+      }
+    });
+
+    function requestAdminAccess() {
+      try {
+        if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') { openAdminView(); return; }
+      } catch (_) {}
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('pinError').style.display = 'none';
+      showOverlay('adminPinModal');
+      setTimeout(() => document.getElementById('adminPinInput').focus(), 60);
+    }
+
+    function closePinModal() { hideOverlay('adminPinModal'); }
+
+    function openAdminView() {
+      closePinModal();
+      closeDrawer();
+      document.getElementById('publicApp').style.display = 'none';
+      document.getElementById('adminSection').style.display = 'block';
+      window.scrollTo(0, 0);
+      renderAdminAll();
+      let saved = '';
+      try { saved = localStorage.getItem(TK_PASS_KEY) || ''; } catch (_) {}
+      if (saved) {
+        document.getElementById('tkPass').value = saved;
+        loadWebTk();
+      }
+    }
+
+    function closeAdminView(lock) {
+      if (lock) { try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (_) {} }
+      document.getElementById('adminSection').style.display = 'none';
+      document.getElementById('publicApp').style.display = 'block';
+      syncTraderBanner(currentUser && currentUser.email);
+      window.scrollTo(0, 0);
+    }
+
+    document.getElementById('pinForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = document.getElementById('adminPinInput').value.trim();
+      const err = document.getElementById('pinError');
+      if (entered !== ADMIN_PIN) {
+        err.style.display = 'block';
+        document.getElementById('adminPinInput').value = '';
+        document.getElementById('adminPinInput').focus();
+        return;
+      }
+      err.style.display = 'none';
+      try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch (_) {}
+      openAdminView();
+    });
+
+    document.getElementById('pricesForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const state = getLocalState();
+      state.settings = {
+        id: 1,
+        usdt_500: Number(document.getElementById('cfgUsdt500').value),
+        cup_500: Number(document.getElementById('cfgCup500').value),
+        usdt_1000: Number(document.getElementById('cfgUsdt1000').value),
+        cup_1000: Number(document.getElementById('cfgCup1000').value)
+      };
+      saveLocalState(state);
+      if (sb) {
+        const { error } = await sb.from('settings').upsert(state.settings, { onConflict: 'id' });
+        if (error) return showToast('Error al guardar');
+      }
+      showToast('Tarifas actualizadas');
+    });
+
+    document.getElementById('promoForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('newPromoCode').value.trim().toUpperCase();
+      const pct = Number(document.getElementById('newPromoPct').value);
+      if (!code || pct < 1 || pct > 100) return;
+
+      const state = getLocalState();
+      state.promos = state.promos.filter(p => String(p.code).toUpperCase() !== code);
+      const item = { code, discount_pct: pct, active: true };
+      state.promos.unshift(item);
+      saveLocalState(state);
+      if (sb) {
+        const { error } = await sb.from('promos').upsert(item, { onConflict: 'code' });
+        if (error) return showToast('Error al guardar');
+      }
+      e.target.reset();
+      showToast('Cupón ' + code + ' guardado');
+    });
+
+    async function togglePromo(code) {
+      const state = getLocalState();
+      let nextActive = true;
+      state.promos = state.promos.map(p => {
+        if (String(p.code).toUpperCase() === String(code).toUpperCase()) {
+          nextActive = !p.active;
+          return Object.assign({}, p, { active: nextActive });
+        }
+        return p;
+      });
+      saveLocalState(state);
+      if (sb) await sb.from('promos').update({ active: nextActive }).eq('code', code);
+      showToast('Estado del cupón actualizado');
+    }
+
+    async function deletePromo(code) {
+      const state = getLocalState();
+      state.promos = state.promos.filter(p => String(p.code).toUpperCase() !== String(code).toUpperCase());
+      saveLocalState(state);
+      if (sb) await sb.from('promos').delete().eq('code', code);
+      showToast('Cupón eliminado');
+    }
+
+    async function publishSite() {
+      const file = document.getElementById('pubFile').files[0];
+      if (!file) return showToast('Elige tu index.html');
+      const html = await file.text();
+      const line = /^([ \t]*const SITE = )(\{.*\});(\r?)$/m;
+      if (!line.test(html)) return showToast('Ese archivo no es la versión correcta');
+      const state = getLocalState();
+      const site = { rev: Date.now(), settings: state.settings, promos: state.promos };
+      const out = html.replace(line, (m, a, b, cr) => a + JSON.stringify(site).replace(/</g, '\\u003c') + ';' + cr);
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([out], { type: 'text/html' }));
+      link.download = 'index.html';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+      showToast('Ahora sube el archivo a tu hosting');
+    }
+
+    const TK_KEY = 'nexo_traders_txt_v1';
+    const TK_FIELDS = ['email', 'name', 'wa', 'state', 'plan', 'note', 'login', 'password', 'server'];
+    const TK_COLS = TK_FIELDS.concat('updated');
+    const TK_PASS_KEY = 'nexo_traders_pass_v1';
+    const tkInput = f => document.getElementById('tk' + f[0].toUpperCase() + f.slice(1));
+    const tkClean = v => String(v || '').replace(/[\t\r\n]+/g, ' ').trim();
+
+    function getTk() {
+      try { return JSON.parse(localStorage.getItem(TK_KEY) || '[]'); } catch (_) { return []; }
+    }
+    function setTk(list) {
+      try { localStorage.setItem(TK_KEY, JSON.stringify(list)); }
+      catch (_) { showToast('No se pudo guardar: descarga el archivo'); }
+      renderTk();
+    }
+    function renderTk() {
+      const sel = tkInput('state');
+      if (!sel.options.length) {
+        Object.entries(TRADER_STATE_LABELS).forEach(([v, l]) => sel.add(new Option(l, v)));
+      }
+      const list = getTk();
+      document.getElementById('tkBody').innerHTML = list.length ? list.map(t =>
+        '<tr><td><strong>' + esc(t.name || '—') + '</strong><br>' + esc(t.email) + '<br>' + esc(t.wa) + '</td>' +
+        '<td>' + esc(TRADER_STATE_LABELS[t.state] || t.state) + '</td>' +
+        '<td>Cuenta: ' + esc(t.plan || '—') + '<br>Login: ' + esc(t.login || '—') + '<br>Clave: ' + esc(t.password || '—') +
+        '<br>Servidor: ' + esc(t.server || '—') + '<br>' + esc(t.note) + '</td>' +
+        '<td><button type="button" class="btn-secondary btn-sm" data-e="' + esc(t.email) + '" onclick="editTk(this.dataset.e)">Editar</button> ' +
+        '<button type="button" class="btn-danger" data-e="' + esc(t.email) + '" onclick="deleteTk(this.dataset.e)">Borrar</button></td></tr>'
+      ).join('') : '<tr><td colspan="4" style="color:var(--dim);">Sin traders.</td></tr>';
+    }
+    function fillTrader() {
+      const text = document.getElementById('tkPaste').value;
+      const get = n => ((text.match(new RegExp('^' + n + ':\\s*(.+)$', 'm')) || [])[1] || '').trim();
+      const email = get('Correo').toLowerCase();
+      if (!email) return;
+      const old = getTk().find(t => t.email === email) || {};
+      const data = { email, name: get('Nombre'), wa: get('WhatsApp'), state: old.state || 'pendiente',
+        plan: get('Cuenta'), note: [get('Pago'), get('Comprobante')].filter(Boolean).join(' · ') };
+      TK_FIELDS.forEach(f => { tkInput(f).value = data[f] || old[f] || ''; });
+    }
+    function saveTk() {
+      const t = {};
+      TK_FIELDS.forEach(f => { t[f] = tkClean(tkInput(f).value); });
+      t.email = t.email.toLowerCase();
+      t.updated = new Date().toISOString();
+      if (!t.email.includes('@')) return showToast('Pon el correo');
+      setTk([t].concat(getTk().filter(x => x.email !== t.email)));
+      TK_FIELDS.forEach(f => { tkInput(f).value = f === 'state' ? 'pendiente' : ''; });
+      document.getElementById('tkPaste').value = '';
+      showToast('Trader guardado');
+    }
+    function editTk(email) {
+      const t = getTk().find(x => x.email === email);
+      if (t) TK_FIELDS.forEach(f => { tkInput(f).value = t[f] || ''; });
+      tkInput('email').scrollIntoView({ block: 'center' });
+    }
+    function deleteTk(email) {
+      if (confirm('¿Borrar ' + email + '?')) setTk(getTk().filter(x => x.email !== email));
+    }
+    const tkText = () => [['Correo', 'Nombre', 'WhatsApp', 'Estado', 'Cuenta', 'Notas', 'Login MT5', 'Clave MT5', 'Servidor', 'Actualizado']]
+      .concat(getTk().map(t => TK_COLS.map(f => tkClean(t[f])))).map(r => r.join('\t')).join('\n');
+    function downloadTk() {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([tkText()], { type: 'text/plain;charset=utf-8' }));
+      link.download = 'traders.txt';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+    }
+    // une sin pisar cambios más nuevos hechos en este teléfono
+    function mergeTk(loaded) {
+      const map = new Map(getTk().map(t => [t.email, t]));
+      loaded.forEach(t => {
+        const old = map.get(t.email);
+        if (!old || String(t.updated) >= String(old.updated || '')) map.set(t.email, t);
+      });
+      setTk(Array.from(map.values()));
+    }
+    async function downloadWebTk() {
+      const pass = document.getElementById('tkPass').value;
+      if (pass.length < 12) return showToast('La clave necesita 12 caracteres o más');
+      const box = await seal(tkText(), pass);
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(box)], { type: 'text/plain' }));
+      link.download = 'traders-web.txt';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+    }
+    async function loadWebTk() {
+      const pass = document.getElementById('tkPass').value;
+      if (!pass) return showToast('Escribe tu clave');
+      try {
+        const res = await fetch('traders-web.txt', { cache: 'no-store' });
+        if (!res.ok) return showToast('No encuentro traders-web.txt en la web');
+        const loaded = parseTk(await unseal(await res.json(), pass));
+        mergeTk(loaded);
+        try { localStorage.setItem(TK_PASS_KEY, pass); } catch (_) {}
+        showToast(loaded.length + ' traders cargados');
+      } catch (_) {
+        showToast('Clave incorrecta o archivo dañado');
+      }
+    }
+
+    function parseTk(text) {
+      const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+      if (!lines[0].startsWith('Correo\t')) return null;
+      return lines.slice(1).map(l => {
+        const p = l.split('\t');
+        return Object.fromEntries(TK_COLS.map((f, i) => [f, p[i] || '']));
+      }).filter(t => t.email.includes('@'));
+    }
+    async function loadTk(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const loaded = parseTk(await file.text());
+      input.value = '';
+      if (!loaded) return showToast('Ese archivo no es un traders.txt');
+      mergeTk(loaded);
+      showToast(loaded.length + ' traders cargados');
+    }
+
+    function renderAdminAll() {
+      renderTk();
+      const state = getLocalState();
+      const s = state.settings;
+      ['Usdt500', 'Cup500', 'Usdt1000', 'Cup1000'].forEach(k => {
+        document.getElementById('cfg' + k).value = s[k.toLowerCase().replace(/(\d+)/, '_$1')];
+      });
+      document.getElementById('promosBody').innerHTML = state.promos.length ? state.promos.map(p =>
+        '<tr><td class="mono"><strong>' + esc(p.code) + '</strong></td>' +
+        '<td class="mono">-' + esc(p.discount_pct) + '%</td>' +
+        '<td><span class="badge mono ' + (p.active ? 'ok' : 'bad') + '">' + (p.active ? 'Activo' : 'Inactivo') + '</span></td>' +
+        '<td style="display:flex;gap:0.35rem;">' +
+          '<button type="button" class="btn-secondary btn-sm" data-code="' + esc(p.code) + '" onclick="togglePromo(this.dataset.code)">' + (p.active ? 'Pausar' : 'Activar') + '</button>' +
+          '<button type="button" class="btn-danger" data-code="' + esc(p.code) + '" onclick="deletePromo(this.dataset.code)">Borrar</button>' +
+        '</td></tr>'
+      ).join('') : '<tr><td colspan="4" style="color:var(--dim);">Sin códigos promocionales.</td></tr>';
+    }
+
+    function toggleDrawer() {
+      const drawer = document.getElementById('navDrawer');
+      if (drawer.classList.contains('active')) closeDrawer();
+      else { drawer.classList.add('active'); document.getElementById('drawerBackdrop').classList.add('active'); }
+    }
+    function closeDrawer() {
+      document.getElementById('navDrawer').classList.remove('active');
+      document.getElementById('drawerBackdrop').classList.remove('active');
+    }
+
+    function getSavedUsers() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch (_) { return []; }
+    }
+    function saveUsersList(users) {
+      try { localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users)); return true; }
+      catch (_) { return false; }
+    }
+
+    function openCertificates() {
+      closeDrawer();
+      const state = getLocalState();
+      const target = String((currentUser && currentUser.email) || '').trim().toLowerCase();
+      const img = document.getElementById('certImg');
+      const empty = document.getElementById('certEmpty');
+      const actions = document.getElementById('certActions');
+
+      if (!target) {
+        img.style.display = 'none';
+        empty.textContent = 'Inicia sesión con tu correo para consultar tu certificado de Fase 1.';
+        empty.style.display = 'block';
+        actions.style.display = 'none';
+        document.getElementById('certHolder').textContent = '—';
+        document.getElementById('certEmail').textContent = '—';
+        document.getElementById('certStatusTxt').textContent = 'Sesión requerida';
+        showOverlay('certModal');
+        return;
+      }
+
+      const cert = state.certificates.find(c => String(c.email || '').toLowerCase() === target);
+      document.getElementById('certHolder').textContent = (cert && cert.nombre) || (currentUser && currentUser.nombre) || '—';
+      document.getElementById('certEmail').textContent = target;
+      document.getElementById('certSig').textContent = ((cert && cert.firma) || 'Ezequiel Garcia') + ' · Nexo Funded';
+
+      if (cert && isSafeImageUrl(cert.image_url)) {
+        img.src = cert.image_url;
+        img.style.display = 'block';
+        empty.style.display = 'none';
+        actions.style.display = 'grid';
+        document.getElementById('certStatusTxt').textContent = 'Fase 1 aprobada';
+        document.getElementById('certOpenLink').href = cert.image_url;
+        document.getElementById('certDownloadLink').href = cert.image_url;
+      } else {
+        img.style.display = 'none';
+        empty.textContent = 'Aún no hay un certificado de Fase 1 cargado para ' + target + '.';
+        empty.style.display = 'block';
+        actions.style.display = 'none';
+        document.getElementById('certStatusTxt').textContent = 'Sin certificado emitido';
+      }
+      showOverlay('certModal');
+    }
+    function closeCertificates() { hideOverlay('certModal'); }
+
+    function openTraderAccount() {
+      const acc = currentUser && currentUser.account;
+      if (acc) {
+        document.getElementById('mt5ModalSub').textContent = currentUser.email;
+        document.getElementById('mt5StateVal').textContent = TRADER_STATE_LABELS[acc.estado] || acc.estado;
+        document.getElementById('mt5ServerVal').textContent = acc.mt5_server || '—';
+        document.getElementById('mt5LoginVal').textContent = acc.mt5_login || 'Por asignar';
+        document.getElementById('mt5PassVal').textContent = acc.mt5_password || 'Por asignar';
+        return showOverlay('mt5AccountModal');
+      }
+      const state = getLocalState();
+      const target = String((currentUser && currentUser.email) || '').trim().toLowerCase();
+      const latest = state.orders.find(o => !target || String(o.trader_ref || '').toLowerCase() === target) || state.orders[0];
+      const trader = state.traders.find(t => String(t.email || '').toLowerCase() === String((latest && latest.trader_ref) || target).toLowerCase());
+      const approved = latest && (latest.status === 'approved' || latest.status === 'Aprobada');
+
+      document.getElementById('mt5ModalSub').textContent = (latest && latest.trader_ref) || target || 'Cuenta del trader';
+      document.getElementById('mt5StateVal').textContent = approved ? (TRADER_STATE_LABELS[trader && trader.estado] || 'Aprobada') : 'Pendiente';
+      document.getElementById('mt5ServerVal').textContent = approved ? ((trader && trader.mt5_server) || 'NexoFunded-Server') : '—';
+      document.getElementById('mt5LoginVal').textContent = approved ? ((trader && trader.mt5_login) || 'Por asignar') : '—';
+      document.getElementById('mt5PassVal').textContent = approved ? ((trader && trader.mt5_password) || 'Por asignar') : '—';
+      showOverlay('mt5AccountModal');
+    }
+    function closeTraderAccount() { hideOverlay('mt5AccountModal'); }
+
+    function syncTraderBanner(email) {
+      const banner = document.getElementById('traderBanner');
+      const acc = currentUser && currentUser.account;
+      if (acc) {
+        banner.style.display = 'block';
+        document.getElementById('traderBannerTitle').textContent = 'Tu cuenta de trader';
+        document.getElementById('traderBannerDetail').textContent = currentUser.email;
+        const tag = document.getElementById('traderStatusPill');
+        tag.textContent = TRADER_STATE_LABELS[acc.estado] || acc.estado;
+        tag.className = 'badge mono';
+        document.getElementById('viewMt5Btn').style.display = 'inline-flex';
+        return;
+      }
+      const state = getLocalState();
+      const target = String(email || (currentUser && currentUser.email) || '').trim().toLowerCase();
+      const latest = state.orders.find(o => !target || String(o.trader_ref || '').toLowerCase() === target) || state.orders[0];
+      const expired = latest && latest.status === 'pending' && Date.now() - Date.parse(latest.created_at) >= PENDING_MS;
+      if (expired) document.getElementById('pendingNotice').style.display = 'none';
+      if (!latest || expired) { banner.style.display = 'none'; return; }
+
+      const isOk = latest.status === 'approved' || latest.status === 'Aprobada';
+      const isBad = latest.status === 'rejected' || latest.status === 'Rechazada';
+      banner.style.display = 'block';
+      document.getElementById('traderBannerTitle').textContent = 'Orden ' + latest.id + ' · Evaluación $' + Number(latest.account_size || 1000).toLocaleString() + ' USD';
+      document.getElementById('traderBannerDetail').textContent = latest.payment_method + ' · ' + latest.amount + ' · ' + (latest.trader_ref || '');
+      const pill = document.getElementById('traderStatusPill');
+      pill.textContent = isOk ? 'Aprobada' : (isBad ? 'Rechazada' : 'Pendiente');
+      pill.className = 'badge mono ' + (isOk ? 'ok' : (isBad ? 'bad' : ''));
+      document.getElementById('viewMt5Btn').style.display = isOk ? 'inline-flex' : 'none';
+    }
+
+    function switchTermTab(tab, btn) {
+      document.querySelectorAll('.term-tab').forEach(el => el.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('termChartView').style.display = tab === 'chart' ? 'block' : 'none';
+      document.getElementById('termDomView').style.display = tab === 'dom' ? 'block' : 'none';
+      document.getElementById('termLogView').style.display = tab === 'log' ? 'block' : 'none';
+    }
+
+    function showOverlay(id) {
+      const ov = document.getElementById(id);
+      if (ov) ov.classList.add('active');
+    }
+    function hideOverlay(id) {
+      const ov = document.getElementById(id);
+      if (ov) ov.classList.remove('active');
+    }
+
+    function openLegal(type) {
+      document.getElementById('legalTitle').textContent = type === 'privacy' ? 'Política de Privacidad' : 'Términos y Condiciones';
+      document.getElementById('legalBody').innerHTML = type === 'privacy'
+        ? '<div class="box"><h4>1. Datos Recopilados</h4><p>Nombre, correo, WhatsApp y referencias de pago (código bancario o hash USDT).</p></div><div class="box"><h4>2. Seguridad</h4><p>Nunca solicitamos claves privadas ni contraseñas bancarias.</p></div>'
+        : '<div class="box"><h4>1. Entorno Simulado</h4><p>Evaluaciones en cuentas demo de MetaTrader 5 con objetivo del 8%, pérdida diaria máxima del 5% y pérdida total del 10%.</p></div><div class="box"><h4>2. Reparto 80/20</h4><p>En fase fondeada, el 80% del beneficio es para el trader y el 20% para la firma.</p></div>';
+      showOverlay('legalModal');
+    }
+    function closeLegal() { hideOverlay('legalModal'); }
+
+    const METHODS = {
+      bandec: { label: 'Tarjeta BANDEC', kind: 'card' },
+      bpa:    { label: 'Tarjeta BPA',    kind: 'card' },
+      trc20:  { label: 'USDT TRC20',     net: 'TRC20', kind: 'crypto' },
+      bep20:  { label: 'USDT BEP20',     net: 'BEP20', kind: 'crypto' }
+    };
+    let order = { size: '1,000', baseUsdt: 10, baseCup: 10000, usdt: '10 USDT', cup: '10,000 CUP', method: 'bandec', promoCode: '', discountPct: 0 };
+
+    function formatUsdt(v) { const r = Math.round(v * 100) / 100; return (Number.isInteger(r) ? r : r.toFixed(2)) + ' USDT'; }
+    function formatCup(v) { return Math.round(v).toLocaleString('en-US') + ' CUP'; }
+
+    function refreshOrderTotals() {
+      const key = String(order.size).replace(/,/g, '');
+      const plan = PLAN_PRICES[key] || { usdt: 10, cup: 10000 };
+      const factor = Math.max(0, 1 - (order.discountPct || 0) / 100);
+      order.usdt = formatUsdt(plan.usdt * factor);
+      order.cup = formatCup(plan.cup * factor);
+      document.getElementById('cupBandec').textContent = order.cup;
+      document.getElementById('cupBpa').textContent = order.cup;
+      document.getElementById('usdtTrc20').textContent = order.usdt;
+      document.getElementById('usdtBep20').textContent = order.usdt;
+    }
+
+    function applyPromoCode() {
+      const raw = document.getElementById('promoInput').value.trim().toUpperCase();
+      const el = document.getElementById('promoNote');
+      if (!raw) { order.promoCode = ''; order.discountPct = 0; refreshOrderTotals(); el.style.display = 'none'; return; }
+      const found = activePromos.find(p => String(p.code).toUpperCase() === raw);
+      if (!found) {
+        order.promoCode = ''; order.discountPct = 0; refreshOrderTotals();
+        el.textContent = 'Código no válido.'; el.classList.add('err'); el.style.display = 'block'; return;
+      }
+      order.promoCode = String(found.code).toUpperCase();
+      order.discountPct = Number(found.discount_pct);
+      refreshOrderTotals();
+      notify('Aplicó un cupón', ['Código: ' + order.promoCode]);
+      el.textContent = 'Aplicado ' + order.promoCode + ': -' + order.discountPct + '%';
+      el.classList.remove('err'); el.style.display = 'block';
+    }
+
+    function setSimBase(val) {
+      simBase = val;
+      document.getElementById('sim500').classList.toggle('active', val === 500);
+      document.getElementById('sim1000').classList.toggle('active', val === 1000);
+      updateCalc();
+    }
+    function updateCalc() {
+      const pct = Number(document.getElementById('profitRange').value);
+      const gross = (simBase * pct) / 100;
+      document.getElementById('pctLabel').textContent = pct + '% sobre $' + simBase.toLocaleString() + ' ($' + gross.toFixed(0) + ' USD)';
+      document.getElementById('payoutVal').textContent = '$' + (gross * 0.8).toFixed(2) + ' USD';
+    }
+
+    function setAuthMsg(text, isErr) {
+      const el = document.getElementById('authMsg');
+      el.textContent = text || '';
+      el.classList.toggle('err', Boolean(isErr));
+      el.style.display = text ? 'block' : 'none';
+    }
+    function switchAuthTab(mode) {
+      setAuthMsg('');
+      document.getElementById('tabSignup').classList.toggle('active', mode === 'signup');
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('signupForm').style.display = mode === 'signup' ? 'grid' : 'none';
+      document.getElementById('loginForm').style.display = mode === 'login' ? 'grid' : 'none';
+    }
+    function openAuth(mode) { switchAuthTab(mode || 'signup'); showOverlay('authModal'); }
+    function closeAuth() { hideOverlay('authModal'); setAuthMsg(''); }
+
+    function syncUserUI(user) {
+      currentUser = user || null;
+      const chip = document.getElementById('userChip');
+      const loginBtn = document.getElementById('openAuthBtn');
+      const signupBtn = document.getElementById('openSignupBtn');
+      if (currentUser) {
+        try { localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser)); } catch (_) {}
+        document.getElementById('userLabel').textContent = currentUser.email;
+        document.getElementById('traderEmail').value = currentUser.email;
+        chip.style.display = 'inline-flex';
+        loginBtn.style.display = 'none';
+        signupBtn.style.display = 'none';
+      } else {
+        try { localStorage.removeItem(LOCAL_USER_KEY); } catch (_) {}
+        chip.style.display = 'none';
+        loginBtn.style.display = 'inline-flex';
+        signupBtn.style.display = 'inline-flex';
+        document.getElementById('traderEmail').value = '';
+      }
+      syncTraderBanner(currentUser && currentUser.email);
+    }
+
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setAuthMsg('');
+      const nombre = document.getElementById('regName').value.trim();
+      const whatsapp = document.getElementById('regWa').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const password = document.getElementById('regPass').value;
+
+      if (password.length < 6) return setAuthMsg('La contraseña debe tener al menos 6 caracteres.', true);
+      const users = getSavedUsers();
+      const idx = users.findIndex(u => String(u.email || '').trim().toLowerCase() === email);
+      const rec = { nombre, whatsapp, email, password };
+      if (idx >= 0) users[idx] = rec; else users.push(rec);
+
+      saveUsersList(users);
+      syncUserUI({ nombre, whatsapp, email });
+      notify('Nuevo registro', ['Nombre: ' + nombre, 'WhatsApp: ' + whatsapp, 'Correo: ' + email]);
+
+      e.target.reset();
+      closeAuth();
+      showToast('Cuenta creada');
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setAuthMsg('');
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPass').value;
+
+      const box = VAULT[await vaultId(email).catch(() => '')];
+      if (box) {
+        try {
+          const data = await unseal(box, password);
+          if (data.cert) {
+            const state = getLocalState();
+            state.certificates = [data.cert].concat(state.certificates.filter(c => c.email !== email));
+            saveLocalState(state);
+          }
+          syncUserUI({ nombre: data.trader.nombre, email, account: data.trader });
+          e.target.reset();
+          closeAuth();
+          showToast('Sesión iniciada');
+          notify('Inicio de sesión', ['Nombre: ' + data.trader.nombre]);
+          return;
+        } catch (_) {}
+      }
+
+      const users = getSavedUsers();
+      const found = users.find(u => String(u.email || '').trim().toLowerCase() === email);
+      if (!found) return setAuthMsg('No existe una cuenta con ese correo en este navegador.', true);
+      if (found.password !== password) return setAuthMsg('Contraseña incorrecta.', true);
+
+      syncUserUI({ nombre: found.nombre, whatsapp: found.whatsapp, email: found.email });
+      e.target.reset();
+      closeAuth();
+      showToast('Sesión iniciada');
+      notify('Inicio de sesión', ['Nombre: ' + found.nombre, 'WhatsApp: ' + found.whatsapp]);
+    });
+
+    function showReset() {
+      closeAuth();
+      document.getElementById('resetForm').reset();
+      document.getElementById('resetEmail').value = document.getElementById('loginEmail').value;
+      document.getElementById('resetMsg').style.display = 'none';
+      showOverlay('resetModal');
+    }
+    document.getElementById('resetForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('resetEmail').value.trim().toLowerCase();
+      const wa = document.getElementById('resetWa').value.replace(/\D/g, '');
+      const users = getSavedUsers();
+      const user = users.find(u => u.email === email && String(u.whatsapp).replace(/\D/g, '') === wa);
+      if (!user) {
+        const msg = document.getElementById('resetMsg');
+        msg.textContent = 'Los datos no coinciden con una cuenta de este navegador. Escríbenos por WhatsApp.';
+        msg.style.display = 'block';
+        return;
+      }
+      user.password = document.getElementById('resetPass').value;
+      saveUsersList(users);
+      notify('Cambió su contraseña', ['Correo: ' + email]);
+      hideOverlay('resetModal');
+      openAuth('login');
+      showToast('Contraseña actualizada');
+    });
+
+    function logoutUser() { notify('Cierre de sesión'); syncUserUI(null); }
+
+    function selectMethod(key) {
+      document.getElementById('payError').style.display = 'none';
+      order.method = key;
+      ['bandec', 'bpa', 'trc20', 'bep20'].forEach(k => {
+        const active = k === key;
+        document.getElementById('btn' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active', active);
+        document.getElementById('panel' + k[0].toUpperCase() + k.slice(1)).style.display = active ? 'block' : 'none';
+      });
+      const isCard = METHODS[key].kind === 'card';
+      document.getElementById('verifyCard').style.display = isCard ? 'block' : 'none';
+      document.getElementById('verifyCrypto').style.display = isCard ? 'none' : 'block';
+    }
+
+    function openCheckout(size) {
+      const key = String(size).replace(/,/g, '');
+      const plan = PLAN_PRICES[key] || PLAN_PRICES['1000'];
+      order = { size, baseUsdt: plan.usdt, baseCup: plan.cup, usdt: formatUsdt(plan.usdt), cup: formatCup(plan.cup), method: 'bandec', promoCode: '', discountPct: 0 };
+      document.getElementById('mTitle').textContent = 'Evaluación $' + order.size + ' USD';
+      document.getElementById('promoInput').value = '';
+      document.getElementById('promoNote').style.display = 'none';
+      refreshOrderTotals();
+      document.getElementById('txCode').value = '';
+      document.getElementById('walletAddr').value = '';
+      document.getElementById('txHash').value = '';
+      document.getElementById('riskAck').checked = false;
+      document.getElementById('pendingNotice').style.display = 'none';
+      if (currentUser && currentUser.email) document.getElementById('traderEmail').value = currentUser.email;
+      selectMethod('bandec');
+      showOverlay('checkoutModal');
+      loadPrices();
+      notify('Abrió la compra', ['Cuenta: $' + size]);
+    }
+    function closeCheckout() { hideOverlay('checkoutModal'); }
+
+    function copyText(id, btn) {
+      const val = document.getElementById(id).textContent.trim();
+      const prev = btn.textContent;
+      const done = () => { btn.textContent = 'Copiado'; setTimeout(() => { btn.textContent = prev; }, 1300); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(val).then(done).catch(done);
+      else done();
+    }
+
+    async function confirmOrder() {
+      const errEl = document.getElementById('payError');
+      const btn = document.getElementById('confirmOrderBtn');
+      errEl.style.display = 'none';
+      const meta = METHODS[order.method];
+      const traderEmail = (document.getElementById('traderEmail').value || (currentUser && currentUser.email) || '').trim().toLowerCase();
+      if (!traderEmail || !traderEmail.includes('@')) { errEl.textContent = 'Ingresa un correo válido.'; errEl.style.display = 'block'; return; }
+      if (!document.getElementById('riskAck').checked) { errEl.textContent = 'Confirma la aceptación de reglas.'; errEl.style.display = 'block'; return; }
+
+      let proof = '';
+      if (meta.kind === 'card') {
+        const txCode = document.getElementById('txCode').value.trim().toUpperCase();
+        if (txCode.length < 6) { errEl.textContent = 'Ingresa un número de transacción válido.'; errEl.style.display = 'block'; return; }
+        proof = txCode;
+      } else {
+        const wallet = document.getElementById('walletAddr').value.trim();
+        const txHash = document.getElementById('txHash').value.trim();
+        if (wallet.length < 20 || txHash.length < 16) { errEl.textContent = 'Ingresa billetera y Hash válidos.'; errEl.style.display = 'block'; return; }
+        proof = wallet + ' | ' + txHash;
+      }
+
+      const orderId = 'o_' + Date.now();
+      const amountText = (meta.kind === 'card' ? order.cup : order.usdt) + (order.promoCode ? ' (Cupón ' + order.promoCode + ' -' + order.discountPct + '%)' : '');
+
+      const orderRow = {
+        id: orderId,
+        status: 'pending',
+        created_at: new Date().toISOString(),
+        account_size: Number(order.size.replace(/,/g, '')),
+        payment_method: meta.label,
+        amount: amountText,
+        trader_ref: traderEmail,
+        tx_proof: proof
+      };
+
+      btn.disabled = true;
+      btn.textContent = 'Confirmando...';
+      let sent = false;
+      try {
+        const text = [
+          'Nueva orden ' + orderRow.id,
+          'Correo: ' + orderRow.trader_ref,
+          'Cuenta: $' + orderRow.account_size,
+          'Pago: ' + orderRow.payment_method + ' · ' + orderRow.amount,
+          'Comprobante: ' + orderRow.tx_proof
+        ].join('\n');
+        const res = await fetch('https://api.telegram.org/bot' + TELEGRAM_BOT_TOKEN + '/sendMessage', {
+          method: 'POST',
+          body: new URLSearchParams({ chat_id: TELEGRAM_CHAT_ID, text })
+        });
+        sent = res.ok;
+      } catch (_) {}
+      btn.disabled = false;
+      btn.textContent = 'Confirmar solicitud';
+      if (!sent) {
+        errEl.textContent = 'No se pudo enviar la solicitud. Escríbenos por WhatsApp.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const local = getLocalState();
+      local.orders.unshift(orderRow);
+      saveLocalState(local);
+
+      const notice = document.getElementById('pendingNotice');
+      notice.style.display = 'block';
+      notice.textContent = 'Pendiente';
+
+      showToast('Pendiente');
+    }
+
+    applyStateToUI(getLocalState());
+    try {
+      const savedUser = JSON.parse(localStorage.getItem(LOCAL_USER_KEY) || 'null');
+      if (savedUser && savedUser.email) syncUserUI(savedUser);
+    } catch (_) {}
+
+    updateCalc();
+    loadPrices();
+    syncTraderBanner(currentUser && currentUser.email);
+    setInterval(() => syncTraderBanner(), 60 * 1000);
+
+    
+    if (new URLSearchParams(window.location.search).get('admin') === '1') {
+      requestAdminAccess();
+    }
+  </script>
+</body>
+</html>
